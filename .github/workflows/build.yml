@@ -66,10 +66,20 @@ jobs:
           for s in CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_jdcloud_re-ss-01 \
                    CONFIG_IPQ_MEM_PROFILE_512 CONFIG_ATH11K_NSS_SUPPORT \
                    CONFIG_ATH11K_MEM_PROFILE_512M \
-                   CONFIG_PACKAGE_kmod-qca-nss-ecm CONFIG_PACKAGE_kmod-qca-nss-drv; do
+                   CONFIG_PACKAGE_kmod-qca-nss-ecm CONFIG_PACKAGE_kmod-qca-nss-drv \
+                   CONFIG_PACKAGE_sing-box CONFIG_PACKAGE_luci-app-homeproxy \
+                   CONFIG_PACKAGE_zerotier CONFIG_PACKAGE_samba4-server \
+                   CONFIG_PACKAGE_mwan3; do
             grep -q "^$s=y" .config || { echo "MISSING $s"; exit 1; }
           done
           echo "ALL OK"
+
+      - name: Apply device defaults (wifi / sysctl)
+        run: |
+          mkdir -p openwrt/files
+          cp -a meta/files/. openwrt/files/
+          echo "---- files overlay ----"
+          find openwrt/files -type f | sort
 
       - name: ccache
         uses: hendrikmuhs/ccache-action@v1.2

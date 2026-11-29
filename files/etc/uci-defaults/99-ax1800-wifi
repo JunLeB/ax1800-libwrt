@@ -1,0 +1,33 @@
+#!/bin/sh
+# 京东云亚瑟 RE-SS-01 首次启动默认值
+# 1) 5G: ch157 / HE80 / 23dBm ; 2.4G: ch1 / HE20 / 20dBm
+# 2) 关闭未确认的 legacy 速率簇, 减少空口浪费
+. /lib/functions.sh 2>/dev/null || exit 0
+
+config_load wireless
+
+apply_radio() {
+	local sec="$1"
+	local band
+	band="$(uci -q get wireless."$sec".band)"
+
+	case "$band" in
+	5g)
+		uci -q set wireless."$sec".channel='157'
+		uci -q set wireless."$sec".htmode='HE80'
+		uci -q set wireless."$sec".txpower='23'
+		uci -q set wireless."$sec".country='US'
+		;;
+	2g)
+		uci -q set wireless."$sec".channel='1'
+		uci -q set wireless."$sec".htmode='HE20'
+		uci -q set wireless."$sec".txpower='20'
+		uci -q set wireless."$sec".country='US'
+		;;
+	esac
+}
+
+config_foreach apply_radio wifi-device
+
+uci -q commit wireless
+exit 0

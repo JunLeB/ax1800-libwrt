@@ -1,0 +1,4 @@
+#!/bin/sh
+uci -q set system.@system[0].hostname='ax1800'
+uci -q commit system
+exit 0
