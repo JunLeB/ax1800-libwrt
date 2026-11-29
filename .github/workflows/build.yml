@@ -49,13 +49,6 @@ jobs:
             python3-setuptools rsync swig unzip zlib1g-dev file wget \
             libelf-dev bc cpio rsync time subversion
 
-      - name: Apply ath11k RX-ring patch (512MB OOM fix)
-        run: |
-          mkdir -p openwrt/package/kernel/mac80211/patches/ath11k
-          cp meta/patches/950-ath11k-shrink-rx-buffer-rings.patch \
-             openwrt/package/kernel/mac80211/patches/ath11k/
-          ls -l openwrt/package/kernel/mac80211/patches/ath11k/ | tail -5
-
       - name: Update and install feeds
         working-directory: openwrt
         run: |
@@ -72,6 +65,7 @@ jobs:
           echo "==== 断言: 必须全部为 y ===="
           for s in CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_jdcloud_re-ss-01 \
                    CONFIG_IPQ_MEM_PROFILE_512 CONFIG_ATH11K_NSS_SUPPORT \
+                   CONFIG_ATH11K_MEM_PROFILE_512M \
                    CONFIG_PACKAGE_kmod-qca-nss-ecm CONFIG_PACKAGE_kmod-qca-nss-drv; do
             grep -q "^$s=y" .config || { echo "MISSING $s"; exit 1; }
           done
@@ -92,18 +86,19 @@ jobs:
       - name: Build firmware
         working-directory: openwrt
         run: |
+          set -o pipefail
           export CCACHE_DIR=${{ github.workspace }}/.ccache
           make -j$(nproc) V=s 2>&1 | tee build.log
-          echo "exit=$?"
 
       - name: Collect artifacts
         if: always()
         run: |
           mkdir -p out
           find openwrt/bin/targets/qualcommax/ipq60xx -maxdepth 1 \
-            -name "*jdcloud_re-ss-01*" -exec cp -v {} out/ \; || true
-          cd out && sha256sum * > SHA256SUMS.txt 2>/dev/null || true
-          ls -lh
+            -name "*jdcloud_re-ss-01*" -type f -exec cp -v {} out/ \;
+          ls -lh out
+          test -n "$(ls -A out)" || { echo "FATAL: no firmware artifact produced"; exit 1; }
+          cd out && sha256sum * > SHA256SUMS.txt
 
       - name: Upload artifacts
         if: always()
