@@ -70,7 +70,8 @@ jobs:
           cp ../meta/seed.config .config
           make defconfig
           echo '=== rust 相关配置 ==='
-          grep -E '^CONFIG_PACKAGE_(rust|shadowsocks-rust|luci-app-ssr-plus_INCLUDE)' .config || echo '(无 rust 相关包)'
+          grep -E '^CONFIG_PACKAGE_(rust|shadowsocks-rust|luci-app-ssr-plus_INCLUDE|luci-app-passwall_INCLUDE)' .config || echo '(无 rust 相关包)'
+          if grep -q '^CONFIG_PACKAGE_rust=y' .config; then echo 'FATAL: rust 仍被选中，直接失败以节省时间'; exit 1; fi
           echo "==== 关键符号自检 ===="
           grep -E "^(CONFIG_TARGET_qualcommax_ipq60xx|CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_jdcloud_re-ss-01|CONFIG_IPQ_MEM_PROFILE_512|CONFIG_ATH11K_NSS_SUPPORT|CONFIG_ATH11K_MEM_PROFILE_512M|CONFIG_PACKAGE_kmod-qca-nss-ecm|CONFIG_PACKAGE_nss-firmware-ipq60xx)=" .config || true
           echo "==== 断言: 必须全部为 y ===="
