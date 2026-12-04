@@ -54,8 +54,8 @@ jobs:
           cd openwrt
           printf '%s\n' \
             'src-git helloworld https://github.com/fw876/helloworld.git' \
-            'src-git passwall_packages https://github.com/xiaorouji/openwrt-passwall-packages.git;main' \
-            'src-git passwall https://github.com/xiaorouji/openwrt-passwall.git;main' \
+            'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main' \
+            'src-git passwall https://github.com/Openwrt-Passwall/openwrt-passwall.git;main' \
             >> feeds.conf.default
           tail -3 feeds.conf.default
       - name: Update and install feeds
